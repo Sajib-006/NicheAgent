@@ -32,6 +32,7 @@ class Config:
     top_k_cards: int = 3                 # candidates shown to the reviewer
     # escalation and review
     tau_quantile: float = 0.2            # tau = 20th percentile of the margin
+    tau: Optional[float] = None          # fixed tau (e.g. from `nicheagent threshold`); None = this section only
     reviewer: str = "llm"                # "llm", "reranker" or "none"
     use_marker_rules: bool = True
     reranker_weights: dict = field(default_factory=lambda: {"proto": 0.4, "marker": 0.3, "neighbor": 0.3})

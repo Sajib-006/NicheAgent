@@ -65,6 +65,16 @@ def test_annotate_runs_without_labels(toy, reviewer):
         assert client.n == summary["n_escalated"]
 
 
+def test_pooled_threshold(toy):
+    from nicheagent.pipeline import pooled_threshold
+    ref, tgt, lib = toy
+    cfg = Config(radius=50, reviewer="none")
+    tau = pooled_threshold([tgt, make_section(1500, seed=3, wobble=0.06)], lib, cfg)
+    cfg.tau = tau
+    _, summary = annotate(tgt, lib, cfg)
+    assert summary["tau"] == tau and 0.0 < summary["frac_escalated"] < 1.0
+
+
 def test_parsing_and_rules():
     clean = LabelCleaner(["Layer2/3", "WM"], [["L2/3", "Layer 2/3"], ["White matter"]])
     assert clean(parse_label('{"label": "L2/3"}')) == "Layer2/3"

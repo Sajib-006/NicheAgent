@@ -71,6 +71,18 @@ nicheagent annotate \
   --out-dir outputs/visium_target
 ```
 
+In the paper, the escalation threshold tau is the 20th percentile of the margin pooled over
+all sections of a platform. Compute it once (no labels are read) and pass it to `annotate`:
+
+```bash
+nicheagent threshold --h5ad data/visium/section_*.h5ad \
+  --cards nichecards/visium_cortex.json --config configs/visium.yaml
+nicheagent annotate ... --tau <value printed above>
+```
+
+Without `--tau`, the 20th percentile of the section itself is used, so exactly 20% of its
+units are reviewed. With a pooled tau, the share in one section can be a little higher or lower.
+
 Use `--reviewer reranker` for the non-LLM baseline, `--reviewer none` for prototypes plus
 context only, and `--dry-run` to see the prompts without calling the model.
 
@@ -105,7 +117,7 @@ anonymous clusters.
 | NicheCards (mu_r, M_r, A_r) | Sec. 2.4 | `nichecards.py` | built from a reference dataset |
 | Local markers LM_i | Sec. 2.5 | `markers.py` | k = 30 |
 | Prototype distance d, refined score d', margin gamma | Sec. 2.6 | `scoring.py` | lambda_1 = lambda_2 = 1 |
-| Escalation threshold tau | Sec. 2.7 | `scoring.py` | 20th percentile of gamma |
+| Escalation threshold tau | Sec. 2.7 | `scoring.py`, `pipeline.py` | 20th percentile of gamma, pooled over a platform's sections (`nicheagent threshold`) |
 | Constrained LLM reviewer | Sec. 2.7 | `reviewer.py` | Qwen2.5-14B-Instruct, temperature 0, top-3 candidate cards |
 | Non-LLM reranker | Sec. 2.7 | `reranker.py` | fixed weights 0.4 / 0.3 / 0.3 |
 | One round of smoothing | Sec. 2.8 | `smoothing.py` | majority over 1-hop neighbors, ties keep the label |
@@ -126,7 +138,7 @@ fails, the unit keeps its rule-based label.
 NicheAgent/
 ├── configs/                  settings per platform (merfish, starmap, visium)
 ├── nicheagent/
-│   ├── cli.py                `nicheagent build-cards | annotate | evaluate`
+│   ├── cli.py                `nicheagent build-cards | threshold | annotate | evaluate`
 │   ├── pipeline.py           end-to-end annotation
 │   ├── data.py               reading h5ad files, normalization
 │   ├── graph.py              radius graph and 2-hop neighbors

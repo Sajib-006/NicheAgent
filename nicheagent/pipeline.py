@@ -25,11 +25,9 @@ from .smoothing import smooth_once
 log = logging.getLogger("nicheagent")
 
 
-def annotate(adata, library: NicheCardLibrary, cfg: Config, client=None) -> Tuple[pd.DataFrame, dict]:
+def score(adata, library: NicheCardLibrary, cfg: Config) -> dict:
+    """Steps 1-4: spatial graph, local markers, prototype distances, refined score, margin."""
     names = library.names
-    R = len(names)
-
-    # (1) spatial graph
     coords = D.get_coords(adata, cfg.spatial_key)
     rho = (radius_from_geometry(coords, cfg.radius_c, cfg.radius_round)
            if cfg.radius == "auto" else float(cfg.radius))
@@ -37,13 +35,13 @@ def annotate(adata, library: NicheCardLibrary, cfg: Config, client=None) -> Tupl
     A2 = two_hop(A1)
     log.info("radius=%.1f, mean |N1|=%.1f, mean |N|=%.1f", rho, A1.sum(1).mean(), A2.sum(1).mean())
 
-    # (2) local marker genes LM_i
+    # local marker genes LM_i
     marker_genes = D.top_variable_genes(adata, cfg.max_marker_genes, cfg.layer)
     lin = D.expression(adata, layer=cfg.layer, genes=marker_genes, log=False)
     LM = local_markers(lin, A2, marker_genes, k=cfg.k_markers)
     del lin
 
-    # (3) prototype distances on the shared gene set
+    # prototype distances on the shared gene set
     shared = [g for g in library.genes if g in set(adata.var_names)]
     if len(shared) < 2:
         raise ValueError("Fewer than 2 NicheCard genes are in this dataset's panel.")
@@ -52,12 +50,30 @@ def annotate(adata, library: NicheCardLibrary, cfg: Config, client=None) -> Tupl
     Dist = prototype_distances(Z, Mu)
     rb_idx = Dist.argmin(axis=1)                                    # RB-only
 
-    # (4) context-refined score d'_ir and margin
+    # context-refined score d'_ir and margin gamma_i
     M = marker_consistency(LM, [c.markers for c in library.cards], adata.var_names)
-    N = neighbor_consistency(rb_idx, A2, R)
+    N = neighbor_consistency(rb_idx, A2, len(names))
     Dref = Dist - cfg.lambda_marker * M - cfg.lambda_neighbor * N
     ref_idx, _, gamma = best_two(Dref)
-    tau = escalation_threshold(gamma, cfg.tau_quantile)
+    return dict(rho=rho, A1=A1, A2=A2, LM=LM, Dist=Dist, rb_idx=rb_idx, M=M, N=N, Dref=Dref,
+                ref_idx=ref_idx, gamma=gamma, n_shared=len(shared))
+
+
+def pooled_threshold(adatas, library: NicheCardLibrary, cfg: Config) -> float:
+    """tau from the margins of several sections of one platform pooled together. Label free."""
+    gammas = [score(a, library, cfg)["gamma"] for a in adatas]
+    return escalation_threshold(np.concatenate(gammas), cfg.tau_quantile)
+
+
+def annotate(adata, library: NicheCardLibrary, cfg: Config, client=None) -> Tuple[pd.DataFrame, dict]:
+    names = library.names
+    R = len(names)
+    S = score(adata, library, cfg)
+    A1, A2, LM, Dist, M, N = S["A1"], S["A2"], S["LM"], S["Dist"], S["M"], S["N"]
+    rb_idx, ref_idx, gamma, Dref, rho = S["rb_idx"], S["ref_idx"], S["gamma"], S["Dref"], S["rho"]
+
+    # escalation: tau is given (pooled over a platform's sections) or computed on this section
+    tau = float(cfg.tau) if cfg.tau is not None else escalation_threshold(gamma, cfg.tau_quantile)
     esc = np.where(gamma <= tau)[0]
     cand = top_k_candidates(Dref[esc], cfg.top_k_cards)
     log.info("tau=%.4f, escalated %d / %d units (%.1f%%)", tau, len(esc), len(gamma),
@@ -92,7 +108,7 @@ def annotate(adata, library: NicheCardLibrary, cfg: Config, client=None) -> Tupl
         "final_label": nm[final], "local_markers": [",".join(m) for m in LM]})
     summary = {"n_units": int(len(gamma)), "radius": rho, "tau": tau,
                "n_escalated": int(len(esc)), "frac_escalated": float(len(esc) / len(gamma)),
-               "n_shared_genes": len(shared), "reviewer": cfg.reviewer, "review_stats": stats,
+               "n_shared_genes": S["n_shared"], "reviewer": cfg.reviewer, "review_stats": stats,
                "config": cfg.to_dict()}
     return table, summary
 

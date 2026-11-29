@@ -1,4 +1,4 @@
-"""Command line interface: `nicheagent build-cards | annotate | evaluate`."""
+"""Command line interface: `nicheagent build-cards | threshold | annotate | evaluate`."""
 from __future__ import annotations
 
 import argparse
@@ -32,7 +32,7 @@ def _annotate(a):
     from .nichecards import NicheCardLibrary
     from .pipeline import annotate, make_client
 
-    cfg = Config.from_yaml(a.config, reviewer=a.reviewer, radius=a.radius)
+    cfg = Config.from_yaml(a.config, reviewer=a.reviewer, radius=a.radius, tau=a.tau)
     adata = D.read_h5ad(a.h5ad)
     lib = NicheCardLibrary.load(a.cards)
     os.makedirs(a.out_dir, exist_ok=True)
@@ -46,6 +46,18 @@ def _annotate(a):
         json.dump(summary, f, indent=1)
     print(json.dumps({k: v for k, v in summary.items() if k != "config"}, indent=1))
     print(f"Wrote {a.out_dir}/predictions.csv and summary.json")
+
+
+def _threshold(a):
+    from . import data as D
+    from .config import Config
+    from .nichecards import NicheCardLibrary
+    from .pipeline import pooled_threshold
+
+    cfg = Config.from_yaml(a.config, radius=a.radius)
+    tau = pooled_threshold([D.read_h5ad(p) for p in a.h5ad], NicheCardLibrary.load(a.cards), cfg)
+    print(f"tau = {tau:.6f}  ({cfg.tau_quantile:.0%} quantile of the margin over {len(a.h5ad)} sections)")
+    print(f"Pass it to annotate with --tau {tau:.6f}")
 
 
 def _evaluate(a):
@@ -99,9 +111,17 @@ def main(argv=None):
     n.add_argument("--config", help="YAML config (see configs/)")
     n.add_argument("--reviewer", choices=["llm", "reranker", "none"], help="override the config")
     n.add_argument("--radius", type=float, help="override the config radius")
+    n.add_argument("--tau", type=float, help="fixed escalation threshold (see `nicheagent threshold`)")
     n.add_argument("--dry-run", dest="dry_run", action="store_true", help="write LLM prompts, do not call the model")
     n.add_argument("--out-dir", dest="out_dir", required=True)
     n.set_defaults(func=_annotate)
+
+    t = sub.add_parser("threshold", help="label-free tau pooled over several sections of one platform")
+    t.add_argument("--h5ad", nargs="+", required=True, help="all sections of the platform")
+    t.add_argument("--cards", required=True)
+    t.add_argument("--config")
+    t.add_argument("--radius", type=float)
+    t.set_defaults(func=_threshold)
 
     e = sub.add_parser("evaluate", help="score predictions against ground truth")
     e.add_argument("--h5ad", required=True)
