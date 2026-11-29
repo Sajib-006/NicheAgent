@@ -1,0 +1,83 @@
+{
+ "_meta": {
+  "description": "Region ontology for layered cortex datasets (Visium DLPFC, STARmap visual cortex). Each region lists LLM-facing aliases and curated canonical markers. Pass it to `nicheagent build-cards --regions`.",
+  "marker_sources": "Canonical cortical layer markers from reference atlases (Yao et al. 2023; Guo et al. 2023)."
+ },
+ "regions": {
+  "Layer1": {
+   "aliases": [
+    "Layer 1",
+    "L1",
+    "Molecular layer"
+   ],
+   "markers": [
+    "Reln",
+    "Ndnf",
+    "Cxcl14"
+   ]
+  },
+  "Layer2/3": {
+   "aliases": [
+    "Layer 2/3",
+    "L2/3",
+    "Layer2_3",
+    "Supragranular"
+   ],
+   "markers": [
+    "Cux2",
+    "Lamp5",
+    "Otof"
+   ]
+  },
+  "Layer4": {
+   "aliases": [
+    "Layer 4",
+    "L4",
+    "Granular"
+   ],
+   "markers": [
+    "Rorb",
+    "Scnn1a",
+    "Rspo1",
+    "Whrn"
+   ]
+  },
+  "Layer5": {
+   "aliases": [
+    "Layer 5",
+    "L5"
+   ],
+   "markers": [
+    "Bcl11b",
+    "Fezf2",
+    "Parm1"
+   ]
+  },
+  "Layer6": {
+   "aliases": [
+    "Layer 6",
+    "L6"
+   ],
+   "markers": [
+    "Foxp2",
+    "Tle4",
+    "Syt6"
+   ]
+  },
+  "WM": {
+   "aliases": [
+    "White matter",
+    "White_matter",
+    "Fiber tracts",
+    "cc"
+   ],
+   "markers": [
+    "Mbp",
+    "Plp1",
+    "Mog",
+    "Mobp",
+    "Cnp"
+   ]
+  }
+ }
+}

@@ -1,0 +1,13 @@
+You are classifying a single cell's microenvironment.
+Neighbor types (freq): <types_str>
+Top neighbor genes: <genes_str>
+Allowed labels (pick exactly one): <allowed>
+Context: <region_hint>.               (only if region_hint is set)
+
+Label anchors:
+- <label>: types[<tline>] genes[<gline>]
+- <label>: types[...] genes[...]
+(only if anchors are provided)
+
+Return a strict JSON object with one field 'label' whose value is one of the allowed labels. No explanation.
+{"label": "<one label here>"}

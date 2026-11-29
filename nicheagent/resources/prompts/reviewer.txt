@@ -1,0 +1,11 @@
+Task: Choose exactly one niche label from the CANDIDATES that best matches the TARGET cell.
+Allowed labels: {{{allowed}}}
+
+CANDIDATE prototypes:
+{candidates}
+
+TARGET cell {cell_id}:
+Neighbor types: {neighbor_types}
+Marker genes: {marker_genes}
+
+Answer with the single label only from the allowed set.

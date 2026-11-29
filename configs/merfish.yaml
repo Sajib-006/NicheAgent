@@ -1,0 +1,16 @@
+# NicheAgent settings for MERFISH. Only the radius differs between platforms.
+# The radius comes from the label-free rule rho = 4 x median nearest-neighbor distance,
+# rounded to 50 um (set "radius: auto" to recompute it on your data).
+radius: 150
+k_markers: 30
+top_k_cards: 3
+lambda_marker: 1.0
+lambda_neighbor: 1.0
+tau_quantile: 0.2
+reviewer: llm            # llm | reranker | none
+use_marker_rules: true
+smoothing: true
+llm:
+  model: qwen2.5:14b-instruct
+  url: http://localhost:11434
+  temperature: 0.0

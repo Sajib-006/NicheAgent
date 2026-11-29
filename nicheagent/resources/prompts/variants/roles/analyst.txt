@@ -1,0 +1,1 @@
+You are a molecular biologist analyzing single-cell context. Describe the likely microenvironment in short JSON: {"label": <allowed label>}. Focus on gene and neighbor-type patterns.

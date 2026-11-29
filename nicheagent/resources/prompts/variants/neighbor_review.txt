@@ -1,0 +1,5 @@
+Neighbor region labels: <nb_str>
+Top marker genes around this cell: <gene_str>
+Proposed label from consensus: <lab_alias_cons>
+Allowed labels: <comma_separated_allowed_aliases>
+Return {"label": "<label>"} only; choose the label most coherent with neighbors.

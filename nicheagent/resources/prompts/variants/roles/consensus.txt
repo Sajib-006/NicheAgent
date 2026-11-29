@@ -1,0 +1,1 @@
+You are a summarizer combining multiple analysts' opinions. Given several analyst responses, choose one most consistent label and output JSON {"label": <label>} only.

@@ -1,0 +1,2 @@
+Analyst outputs: <combined_votes>
+Allowed labels: <comma_separated_allowed_aliases>. Pick the final label and return strictly {"label": "<label>"}.

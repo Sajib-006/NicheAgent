@@ -1,0 +1,17 @@
+{
+  "Layer1": {"require_any": ["Reln", "Gad1", "Gad2"], "forbid_any": ["Mbp", "Plp1"]},
+  "Layer2": {"require_any": ["Reln", "Cux1", "Cux2"], "forbid_any": []},
+  "Layer3": {"require_any": ["Reln", "Cux1", "Cux2"], "forbid_any": []},
+  "Layer2/3": {"require_any": ["Reln", "Cux1", "Cux2"], "forbid_any": []},
+  "Layer4": {"require_any": ["Rorb"], "forbid_any": []},
+  "Layer5": {"require_any": ["Bcl11b", "Tbr1"], "forbid_any": []},
+  "Layer6": {"require_any": ["Foxp2", "Tle4"], "forbid_any": []},
+  "WM": {"require_any": ["Mbp", "Plp1", "Mog"], "forbid_any": []},
+  "L1": {"require_any": ["Reln", "Gad1", "Gad2"], "forbid_any": ["Mbp", "Plp1"]},
+  "L2/3": {"require_any": ["Reln", "Cux1", "Cux2"], "forbid_any": []},
+  "L4": {"require_any": ["Rorb"], "forbid_any": []},
+  "L5": {"require_any": ["Bcl11b", "Tbr1"], "forbid_any": []},
+  "L6": {"require_any": ["Foxp2", "Tle4"], "forbid_any": []},
+  "Oligo": {"require_any": ["Mbp", "Plp1", "Mog"], "forbid_any": []},
+  "Astro": {"require_any": ["Aqp4", "Gfap"], "forbid_any": []}
+}

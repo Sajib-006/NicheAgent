@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nicheagent"
+version = "1.0.0"
+description = "Constrained language-guided refinement for zero-shot spatial annotation"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Sajib Acharjee Dip"}, {name = "Liqing Zhang"}]
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.22",
+  "scipy>=1.8",
+  "pandas>=1.4",
+  "scikit-learn>=1.1",
+  "anndata>=0.8",
+  "pyyaml>=6.0",
+  "requests>=2.28",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+nicheagent = "nicheagent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["nicheagent*"]
+
+[tool.setuptools.package-data]
+nicheagent = ["resources/**/*"]
